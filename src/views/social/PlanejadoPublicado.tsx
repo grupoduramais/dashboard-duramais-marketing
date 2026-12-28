@@ -156,7 +156,7 @@ export function PlanejadoPublicado() {
                   {m.po.t}
                 </b>
                 <span className="meta">
-                  ♥ {m.po.likes || 0} · 💬 {m.po.comments || 0}
+                  ♥ {m.po.likes ?? '—'} · 💬 {m.po.comments ?? '—'}
                   {m.po.link ? (
                     <>
                       {' '}

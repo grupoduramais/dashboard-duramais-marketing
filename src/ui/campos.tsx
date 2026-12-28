@@ -1,6 +1,7 @@
 import {
   Children, isValidElement, useEffect, useRef, type ComponentProps, type CSSProperties, type ReactNode,
 } from 'react';
+import { useEstado } from '@/lib/estado';
 
 /** Estilo escrito como texto, para os trechos que só existem em algumas linhas. */
 export const css = (s: string): CSSProperties =>
@@ -77,4 +78,10 @@ export function Select({ children, ...p }: ComponentProps<'select'>) {
       {n}
     </select>
   );
+}
+
+/** Trecho da gaveta que acompanha o estado. A gaveta é montada uma vez, e os links das imagens chegam depois. */
+export function Vivo({ children }: { children: () => ReactNode }) {
+  useEstado();
+  return <>{children()}</>;
 }

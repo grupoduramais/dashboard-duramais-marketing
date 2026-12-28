@@ -1,9 +1,9 @@
 import { NETS, FMTS, SST, PIL } from '@/lib/constantes';
-import { $, dmy } from '@/lib/util';
+import { $, dmy, diaDe } from '@/lib/util';
 import { live, isOpen, isImg, thumbOf } from '@/lib/seletores';
 import { opts, coOpts, respOpts } from '@/ui/partes';
 import { S, mostrar } from '@/lib/estado';
-import { chave, Select, Area, Campo, Check } from '@/ui/campos';
+import { chave, Select, Area, Campo, Check, Vivo } from '@/ui/campos';
 import { artUrl } from '@/lib/arquivos';
 
 export function openSocial(id, pre = null) {
@@ -39,8 +39,7 @@ export function openSocial(id, pre = null) {
     .filter((t) => isOpen(t) || t.id === d.task)
     .sort((a, b) => ((a.title || '') < (b.title || '') ? -1 : 1));
   const meta = x && x.src === 'meta',
-    arts = d.arts || [],
-    th = x ? thumbOf(x) : null;
+    arts = d.arts || [];
   const num = (id, l, v, dis = false) => (
     <label className="f">
       {l}
@@ -62,15 +61,13 @@ export function openSocial(id, pre = null) {
           gap: '12px',
         }}
       >
-        {th && !arts.length ? (
-          <img
-            src={th}
-            alt=""
-            style={{
-              width: '120px',
-              borderRadius: '12px',
+        {x && !arts.length ? (
+          <Vivo>
+            {() => {
+              const th = thumbOf(x);
+              return th ? <img src={th} alt="" style={{ width: '120px', borderRadius: '12px' }} /> : null;
             }}
-          />
+          </Vivo>
         ) : null}
         <label className="f">
           Título / tema
@@ -191,14 +188,18 @@ export function openSocial(id, pre = null) {
             <div className="brd sm">
               {arts.map((r, i) => (
                 <span key={chave(r, i)} className="artw">
-                  <a href={artUrl(r)} target="_blank" rel="noopener">
-                    <span className="bn">{i + 1}</span>
-                    {isImg(r) ? (
-                      <img src={artUrl(r)} alt={`Prancha ${i + 1}`} />
-                    ) : (
-                      <span className="bf">{(r.name || 'arquivo').slice(0, 20)}</span>
+                  <Vivo>
+                    {() => (
+                      <a href={artUrl(r)} target="_blank" rel="noopener">
+                        <span className="bn">{i + 1}</span>
+                        {isImg(r) ? (
+                          <img src={artUrl(r)} alt={`Prancha ${i + 1}`} />
+                        ) : (
+                          <span className="bf">{(r.name || 'arquivo').slice(0, 20)}</span>
+                        )}
+                      </a>
                     )}
-                  </a>
+                  </Vivo>
                   <button
                     className="artx"
                     data-act="sartdel"
@@ -329,7 +330,7 @@ export function openSocial(id, pre = null) {
                     margin: '0 0 3px',
                   }}
                 >
-                  {h.at ? dmy(h.at.slice(0, 10)) : ''} · {h.by || ''} {h.a}
+                  {h.at ? dmy(diaDe(h.at)) : ''} · {h.by || ''} {h.a}
                 </p>
               ))}
           </div>

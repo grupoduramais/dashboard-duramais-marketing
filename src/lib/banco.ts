@@ -53,7 +53,11 @@ export function paraLinha(c: Colecao, dados: Record<string, any>) {
     return { data };
   }
   const o: Record<string, any> = {};
-  for (const [k, v] of Object.entries(dados)) if (v !== undefined) o[paraColuna(k)] = v === '' && VAZIO_VIRA_NULO.has(k) ? null : v;
+  for (const [k, v] of Object.entries(dados)) if (v !== undefined) {
+    /* no calendário, "d" é a descrição; nas outras tabelas é uma data */
+    const nulo = v === '' && VAZIO_VIRA_NULO.has(k) && !(c === 'calendar' && k === 'd');
+    o[paraColuna(k)] = nulo ? null : v;
+  }
   return o;
 }
 export function deLinha(c: Colecao, linha: Record<string, any>): Doc {
@@ -91,7 +95,9 @@ function destinoSupabase(sb: SupabaseClient): Destino {
       return linhas.map((l) => deLinha(c, l));
     },
     async gravar(c, id, dados) {
-      return deLinha(c, ok(await sb.from(regra(c).tabela).upsert({ ...paraLinha(c, dados), id }).select().single()));
+      const t = sb.from(regra(c).tabela), linha = { ...paraLinha(c, dados), id };
+      /* o histórico só aceita linhas novas, e o upsert pede também permissão de alterar */
+      return deLinha(c, ok(await (c === 'logs' ? t.insert(linha) : t.upsert(linha)).select().single()));
     },
     async alterar(c, id, dados) {
       return deLinha(c, ok(await sb.from(regra(c).tabela).update(paraLinha(c, dados)).eq('id', id).select().single()));

@@ -1,24 +1,54 @@
-# Dashboard Duramais Marketing
+# DuraMais Marketing OS
 
-quero criar esse dashboard https://claude.ai/artifact/Rzzgp9uU9w3ZjEb7sXSjuD como faço?
+Sistema de gestão do marketing do Grupo DuraMais: demandas, reuniões, redes sociais, calendário, relatórios e faturamento.
 
-This project was built with [Lovable](https://lovable.dev).
+Feito em Vite, React, TypeScript e Tailwind, com Supabase (banco, login, atualização em tempo real e arquivos). As ligações com Instagram, Notion e o Assistente rodam em Edge Functions: os acessos ficam no servidor e nunca chegam ao navegador.
 
-## Build with Lovable
+**Este repositório é público.** Não coloque aqui senhas, tokens, e-mails, números de faturamento nem textos internos. Eles ficam no banco e nos segredos do Supabase.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/52436bb7-5b9f-43b8-b7fe-9981a4b59825).
+## Como instalar
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Sem o Supabase, o sistema abre em modo local e guarda os dados só naquele navegador. Para usar em equipe:
 
-## Development
+1. **Crie o projeto** em [supabase.com/dashboard](https://supabase.com/dashboard), na região São Paulo.
+2. **Crie as tabelas.** No SQL Editor, rode o arquivo [`supabase/migrations/20261228120000_inicial.sql`](supabase/migrations/20261228120000_inicial.sql).
+3. **Feche o cadastro aberto.** Na configuração de Authentication, desligue a opção que permite novos cadastros. Mesmo com ela ligada, quem não está na equipe não lê nada.
+4. **Crie o usuário** em Authentication > Users e ligue o e-mail à pessoa no SQL Editor: `update public.people set email = 'e-mail da pessoa' where id = 'julio';`. Repita para cada pessoa da equipe.
+5. **Ligue o app ao banco.** Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (veja [`.env.example`](.env.example)). As duas são públicas por natureza: quem protege os dados são as regras de acesso do banco.
+6. **Ajuste os endereços de login.** Em Authentication > URL Configuration, informe o endereço do site, para que os links por e-mail voltem para ele.
+7. **Publique as funções:** `npx supabase functions deploy --project-ref CODIGO-DO-PROJETO`.
+8. **Cadastre os segredos** das funções (tabela abaixo).
+9. **Ligue as leituras diárias** com [`supabase/agendamento.sql`](supabase/agendamento.sql), depois de trocar os dois valores do começo do arquivo.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### Segredos das funções
+
+| Nome | Para quê |
+| --- | --- |
+| `META_ACCESS_TOKEN` | Ler as postagens do Instagram. Use um token de usuário do sistema do Meta Business, com `instagram_basic` e `pages_read_engagement` |
+| `NOTION_TOKEN` | Ler o Notion. Crie uma integração só de leitura e compartilhe as bases com ela |
+| `NOTION_BASE_DEMANDAS` | Código da fonte de dados das demandas |
+| `NOTION_BASE_CONTEUDO` | Código da fonte de dados do calendário de conteúdo (opcional) |
+| `ANTHROPIC_API_KEY` | Fazer o Assistente responder |
+| `CHAVE_AGENDAMENTO` | Senha longa, inventada por você, usada só pelas leituras diárias |
+
+Cada integração é independente: sem o segredo dela, só ela fica desligada, com um aviso na tela.
+
+## O que cada integração faz
+
+- **Instagram:** lê as 25 últimas postagens de cada perfil que tenha o ID do Instagram preenchido em Redes sociais > Perfis. Roda ao abrir o sistema, a cada 3 minutos com ele aberto e todo dia às 7h54.
+- **Notion:** traz demandas e conteúdos todo dia às 7h50. Só lê, nunca altera o Notion. O que a equipe ajustou aqui só muda se o mesmo campo mudar lá.
+- **Assistente:** consulta, cria e altera demandas com as permissões de quem está logado. Não exclui nada.
+
+O sistema não publica em rede social.
+
+## Desenvolvimento
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev        # abre em http://localhost:8080
+npm test           # regras de cálculo, Instagram e Notion
+npm run build
+npm run preview    # em outro terminal, npm run e2e percorre as telas e as gravações
 ```
+
+As regras de acesso do banco têm teste próprio em `tests/banco` (rode `base.sql`, a migração e `regras.sql` num Postgres vazio).

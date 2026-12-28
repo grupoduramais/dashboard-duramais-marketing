@@ -19,6 +19,10 @@ export const today = () =>
     timeZone: TZ,
   }).format(new Date());
 
+/** Dia de Fortaleza em que um registro foi feito: às 22h de lá, o relógio em UTC já virou o dia. */
+export const diaDe = (iso) =>
+  !iso || iso.length <= 10 ? iso || '' : new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(iso));
+
 export const wday = () =>
   new Intl.DateTimeFormat('pt-BR', {
     timeZone: TZ,

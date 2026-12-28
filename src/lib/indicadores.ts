@@ -1,5 +1,5 @@
 import { KG, KPIS, REVCO } from '@/lib/constantes';
-import { today, dayDiff, ymLab, ymAdd, brl, mi } from '@/lib/util';
+import { today, dayDiff, ymLab, ymAdd, brl, mi, diaDe } from '@/lib/util';
 import { isOpen, canLate, coName, lastPost } from '@/lib/seletores';
 import { S } from '@/lib/estado';
 
@@ -89,7 +89,7 @@ export function kAuto(k, ym, co) {
       return T.filter((t) => t.status === 'done' && inM(t.doneAt)).length;
     case 'sla': {
       const d = T.filter((t) => t.status === 'done' && inM(t.doneAt) && t.due);
-      return d.length ? (d.filter((t) => t.doneAt.slice(0, 10) <= t.due).length / d.length) * 100 : null;
+      return d.length ? (d.filter((t) => diaDe(t.doneAt) <= t.due).length / d.length) * 100 : null;
     }
     case 'ciclo': {
       const d = T.filter((t) => t.status === 'done' && inM(t.doneAt) && t.createdAt);

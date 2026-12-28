@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { ST, PR, SNK } from '@/lib/constantes';
-import { today, dmy, nfmt } from '@/lib/util';
+import { today, dmy, nfmt, diaDe } from '@/lib/util';
 import { canLate, coName, pName, sDate, isImg, thumbOf } from '@/lib/seletores';
 import { S } from '@/lib/estado';
 import { chave } from '@/ui/campos';
@@ -235,7 +235,7 @@ export const snItem = (n) => (
       {n.kind || 'Nota'}
     </span>
     <span className="meta">
-      {coName(n.co) || 'Grupo / geral'} · {n.at ? dmy(n.at.slice(0, 10)) + '/' + n.at.slice(2, 4) : ''}
+      {coName(n.co) || 'Grupo / geral'} · {n.at ? dmy(diaDe(n.at)) + '/' + diaDe(n.at).slice(2, 4) : ''}
     </span>
     <p
       style={{

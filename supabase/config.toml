@@ -1,0 +1,9 @@
+# As funções conferem o acesso por conta própria: pessoa da equipe logada ou a chave do agendamento.
+[functions.instagram-sync]
+verify_jwt = false
+
+[functions.notion-sync]
+verify_jwt = false
+
+[functions.assistant]
+verify_jwt = false

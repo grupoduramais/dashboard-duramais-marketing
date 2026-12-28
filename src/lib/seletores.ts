@@ -1,5 +1,5 @@
 import { ST, PR, PRR, FL, STOPW } from '@/lib/constantes';
-import { norm, today, addD, nowISO, dmy, nfmt, dayDiff, ymLab, mLines, TZ } from '@/lib/util';
+import { norm, today, addD, nowISO, dmy, nfmt, dayDiff, ymLab, mLines, TZ, diaDe } from '@/lib/util';
 import { S } from '@/lib/estado';
 import type { Conteudo } from '@/lib/tipos';
 import { artUrl, linkDe } from '@/lib/arquivos';
@@ -44,8 +44,8 @@ export function stats() {
     wait: O.filter((t) => t.status === 'waiting'),
     urgent: O.filter((t) => t.priority === 'critica' || t.priority === 'alta'),
     deleg: O.filter((t) => t.assigneeId && !S.people.find((p) => p.id === t.assigneeId)?.manager),
-    doneW: L.filter((t) => t.status === 'done' && t.doneAt && t.doneAt.slice(0, 10) >= w0),
-    stale: O.filter((t) => t.updatedAt && t.updatedAt.slice(0, 10) <= addD(d, -5)),
+    doneW: L.filter((t) => t.status === 'done' && t.doneAt && diaDe(t.doneAt) >= w0),
+    stale: O.filter((t) => t.updatedAt && diaDe(t.updatedAt) <= addD(d, -5)),
   };
 }
 
@@ -320,8 +320,8 @@ export function relData(co, ym) {
     .slice()
     .sort((p, q) => (q.views ?? -1) - (p.views ?? -1) || inter(q) - inter(p))
     .slice(0, 3);
-  const appr = C.filter((x) => (x.hist || []).some((h) => h.a === 'aprovou' && h.at.slice(0, 7) === ym)).length,
-    created = C.filter((x) => (x.createdAt || '').slice(0, 7) === ym && x.src !== 'meta').length;
+  const appr = C.filter((x) => (x.hist || []).some((h) => h.a === 'aprovou' && diaDe(h.at).slice(0, 7) === ym)).length,
+    created = C.filter((x) => diaDe(x.createdAt).slice(0, 7) === ym && x.src !== 'meta').length;
   const stg = {
     ideia: 0,
     prod: 0,

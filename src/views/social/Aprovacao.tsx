@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { SST, SSC, SCOPE } from '@/lib/constantes';
-import { today, addD, dmy, TZ } from '@/lib/util';
+import { today, addD, dmy, TZ, diaDe } from '@/lib/util';
 import { coName, pName, sF, sQ, sDate } from '@/lib/seletores';
 import { boards } from '@/ui/partes';
 import { chave, type CSS, Select, Campo, Check } from '@/ui/campos';
@@ -10,7 +10,7 @@ export function Aprovacao() {
     rec = sF().filter(
       (x) =>
         ['aprov', 'agend'].includes(x.st) &&
-        (x.hist || []).some((h) => h.a === 'aprovou' && h.at.slice(0, 10) >= addD(today(), -14)),
+        (x.hist || []).some((h) => h.a === 'aprovou' && diaDe(h.at) >= addD(today(), -14)),
     );
   const one = (x) => {
     const cs = x.comms || [],
@@ -100,7 +100,7 @@ export function Aprovacao() {
                     {c.text}
                     <br />
                     <span className="meta">
-                      {c.by || ''} · {c.at ? dmy(c.at.slice(0, 10)) : ''}
+                      {c.by || ''} · {c.at ? dmy(diaDe(c.at)) : ''}
                     </span>
                   </span>
                 </label>
@@ -144,7 +144,7 @@ export function Aprovacao() {
                       }}
                     >
                       {h.at
-                        ? dmy(h.at.slice(0, 10)) +
+                        ? dmy(diaDe(h.at)) +
                           ' ' +
                           new Date(h.at).toLocaleTimeString('pt-BR', {
                             timeZone: TZ,

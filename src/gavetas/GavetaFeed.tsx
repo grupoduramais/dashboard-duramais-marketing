@@ -2,7 +2,7 @@ import { COC, FIC } from '@/lib/constantes';
 import { today, dmy } from '@/lib/util';
 import { thumbPost, coName } from '@/lib/seletores';
 import { S, mostrar } from '@/lib/estado';
-import { chave, type CSS } from '@/ui/campos';
+import { chave, Vivo, type CSS } from '@/ui/campos';
 
 export function openFeed() {
   S.open = 'feed';
@@ -117,37 +117,40 @@ export function renderFeed() {
         ) : null}
         {posts.length ? (
           <div className="fgrid">
-            {posts.map((x, i) => {
-              const ph = thumbPost(x);
-              return (
-                <a
-                  key={chave(x, i)}
-                  className={`ftile${ph ? ' ph' : ''}`}
-                  style={
-                    {
-                      '--fc': COC[x.co] || '#2a397b',
-                    } as CSS
-                  }
-                  href={x.link || '#'}
-                  target="_blank"
-                  rel="noopener"
-                  title={x.caption || x.t}
-                >
-                  {ph ? <img src={ph} alt={x.t} loading="lazy" /> : null}
-                  <span className="ty">{FIC[x.fo] || ''}</span>
-                  {ph ? null : <span className="cap">{(x.caption || x.t).slice(0, 180)}</span>}
-                  <span className="st">
-                    <span>
-                      {dmy(x.pub)}
-                      {S.fco ? '' : ' · ' + coName(x.co).replace('DuraMais ', '')}
-                    </span>
-                    <span>
-                      ♥ {x.likes || 0} · 💬 {x.comments || 0}
-                    </span>
-                  </span>
-                </a>
-              );
-            })}
+            {posts.map((x, i) => (
+              <Vivo key={chave(x, i)}>
+                {() => {
+                  const ph = thumbPost(x);
+                  return (
+                    <a
+                      className={`ftile${ph ? ' ph' : ''}`}
+                      style={
+                        {
+                          '--fc': COC[x.co] || '#2a397b',
+                        } as CSS
+                      }
+                      href={x.link || '#'}
+                      target="_blank"
+                      rel="noopener"
+                      title={x.caption || x.t}
+                    >
+                      {ph ? <img src={ph} alt={x.t} loading="lazy" /> : null}
+                      <span className="ty">{FIC[x.fo] || ''}</span>
+                      {ph ? null : <span className="cap">{(x.caption || x.t).slice(0, 180)}</span>}
+                      <span className="st">
+                        <span>
+                          {dmy(x.pub)}
+                          {S.fco ? '' : ' · ' + coName(x.co).replace('DuraMais ', '')}
+                        </span>
+                        <span>
+                          ♥ {x.likes ?? '—'} · 💬 {x.comments ?? '—'}
+                        </span>
+                      </span>
+                    </a>
+                  );
+                }}
+              </Vivo>
+            ))}
           </div>
         ) : (
           <p className="none">Nenhuma postagem do Instagram registrada neste mês para este filtro.</p>

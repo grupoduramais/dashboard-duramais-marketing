@@ -183,6 +183,8 @@ create table public.social (
   thumb text,
   n_url text,
   n_st text,
+  n_plan date,
+  n_t text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
