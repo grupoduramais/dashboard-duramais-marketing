@@ -24,7 +24,7 @@ Sem o Supabase, o sistema abre em modo local e guarda os dados só naquele naveg
 
 | Nome | Para quê |
 | --- | --- |
-| `META_ACCESS_TOKEN` | Ler as postagens do Instagram. Use um token de usuário do sistema do Meta Business, com `instagram_basic` e `pages_read_engagement` |
+| `META_ACCESS_TOKEN` | Ler as postagens do Instagram. Use um token de usuário do sistema do Meta Business, com `instagram_basic`, `pages_read_engagement` e `business_management` |
 | `NOTION_TOKEN` | Ler o Notion. Crie uma integração só de leitura e compartilhe as bases com ela |
 | `NOTION_BASE_DEMANDAS` | Código da fonte de dados das demandas |
 | `NOTION_BASE_CONTEUDO` | Código da fonte de dados do calendário de conteúdo (opcional) |
