@@ -8,13 +8,13 @@ Feito em Vite, React, TypeScript e Tailwind, com Supabase (banco, login, atualiz
 
 ## Como instalar
 
-Sem o Supabase, o sistema abre em modo local e guarda os dados só naquele navegador. Para usar em equipe:
+O app já está ligado ao projeto do Supabase indicado em [`.env`](.env). Com os dois valores vazios, ele abre em modo local e guarda os dados só naquele navegador. Para ligar a outro projeto:
 
 1. **Crie o projeto** em [supabase.com/dashboard](https://supabase.com/dashboard), na região São Paulo.
 2. **Crie as tabelas.** No SQL Editor, rode o arquivo [`supabase/migrations/20261228120000_inicial.sql`](supabase/migrations/20261228120000_inicial.sql).
 3. **Feche o cadastro aberto.** Na configuração de Authentication, desligue a opção que permite novos cadastros. Mesmo com ela ligada, quem não está na equipe não lê nada.
 4. **Crie o usuário** em Authentication > Users e ligue o e-mail à pessoa no SQL Editor: `update public.people set email = 'e-mail da pessoa' where id = 'julio';`. Repita para cada pessoa da equipe.
-5. **Ligue o app ao banco.** Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (veja [`.env.example`](.env.example)). As duas são públicas por natureza: quem protege os dados são as regras de acesso do banco.
+5. **Ligue o app ao banco.** Troque `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no arquivo [`.env`](.env). Nunca coloque ali a chave secreta. As duas são públicas por natureza: quem protege os dados são as regras de acesso do banco.
 6. **Ajuste os endereços de login.** Em Authentication > URL Configuration, informe o endereço do site, para que os links por e-mail voltem para ele.
 7. **Publique as funções:** `npx supabase functions deploy --project-ref CODIGO-DO-PROJETO`.
 8. **Cadastre os segredos** das funções (tabela abaixo).
@@ -48,7 +48,10 @@ npm install
 npm run dev        # abre em http://localhost:8080
 npm test           # regras de cálculo, Instagram e Notion
 npm run build
-npm run preview    # em outro terminal, npm run e2e percorre as telas e as gravações
+
+# percorrer as telas em modo local, sem tocar no banco
+VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= npm run build
+npm run preview    # em outro terminal, npm run e2e
 ```
 
 As regras de acesso do banco têm teste próprio em `tests/banco` (rode `base.sql`, a migração e `regras.sql` num Postgres vazio).
